@@ -18,3 +18,12 @@ def test_stacktausch(name):
     assert s.total_exchange_cost == pytest.approx(ref["B6!C8"], rel=1e-12, abs=1e-9)
     assert s.total_with_interest == pytest.approx(ref["B2!G120"], rel=1e-9, abs=1e-6)
     assert s.annual_cost == pytest.approx(ref["B2!G121"], rel=1e-9, abs=1e-6)
+
+
+def test_kostendegression_ueber_projektlaufzeit():
+    from lcoh.stack import learning_average
+    # Mittel von 1 - 0,95^(t-1) über t = 1..n
+    for n in (10, 20, 25):
+        erwartet = sum(1 - 0.95 ** (t - 1) for t in range(1, n + 1)) / n
+        assert learning_average(-0.05, n) == pytest.approx(erwartet, rel=1e-12)
+    assert learning_average(-0.05, 25) > learning_average(-0.05, 20)

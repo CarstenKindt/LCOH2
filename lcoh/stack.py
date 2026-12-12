@@ -6,17 +6,15 @@ from dataclasses import dataclass
 from lcoh.inputs import Inputs
 from lcoh.operation import stack_interval_years, stack_replacements
 
-LEARNING_TABLE_YEARS = 20  # Die Excel mittelt die Kostendegression immer über die Projektjahre 1 bis 20
+def learning_average(cost_degression: float, years: int = 20) -> float:
+    """Durchschnittliche kumulierte Kostendegression über die Projektlaufzeit (Blatt 6, AP70).
 
-
-def learning_average(cost_degression: float) -> float:
-    """Durchschnittliche kumulierte Kostendegression (Blatt 6, AP70).
-
-    Hinweis: Die Excel-Tabelle hat feste 20 Spalten und mittelt immer über 20 Jahre,
-    unabhängig von der eingestellten Projektlaufzeit. Das Tool übernimmt das.
+    Gemittelt wird über die Projektjahre 1 bis `years` (Projektlaufzeit). Die Excel mittelt dagegen immer über
+    20 Jahre; bei 20 Jahren Laufzeit sind beide Ergebnisse gleich.
     """
+    years = max(int(round(years)), 1)
     vals = [1.0 if cost_degression == -1.0 else 1.0 - (1.0 + cost_degression) ** (n - 1)
-            for n in range(1, LEARNING_TABLE_YEARS + 1)]
+            for n in range(1, years + 1)]
     return sum(vals) / len(vals)
 
 
@@ -44,7 +42,7 @@ class StackCosts:
 def stack_costs(inp: Inputs, full_load_hours: float) -> StackCosts:
     n = stack_replacements(inp, full_load_hours)
     interval = stack_interval_years(inp, n)
-    lear = learning_average(inp.stack_cost_degression)
+    lear = learning_average(inp.stack_cost_degression, inp.project_lifetime_years)
     per_kw = inp.stack_replacement_cost_share * inp.capex_electrolyzer_eur_per_kw * (1 - lear)
     total = per_kw * n * inp.electrolyzer_power_kw
     life = inp.project_lifetime_years
