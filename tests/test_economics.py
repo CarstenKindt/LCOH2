@@ -42,6 +42,21 @@ def test_lcoh_und_zwischenwerte(name):
         ref["B2!G196"] -= delta
         ref["B2!F3"] += delta / e.h2_kg_per_year
         ref["B2!F4"] += delta / e.h2_kg_per_year / HHV_KWH_PER_KG_H2 * 100
+    pc = e.power
+    if pc.total_procurement_kwh - pc.consumption_total_kwh > pc.surplus_kwh + 1e-6 and ref["B2!F208"]:
+        # Bewusste Abweichung (16.12.2026): verkauft wird nur der tatsächliche Überschuss, die Excel zählt
+        # Batterieverluste mit (Bezug - Verbrauch). Der Excel-Wert wird dafür umgerechnet.
+        delta = ref["B2!F208"] * (1 - pc.surplus_kwh / (pc.total_procurement_kwh - pc.consumption_total_kwh))
+        ref["B2!F208"] -= delta
+        ref["B2!G196"] -= delta
+        ref["B2!F3"] += delta / e.h2_kg_per_year
+        ref["B2!F4"] += delta / e.h2_kg_per_year / HHV_KWH_PER_KG_H2 * 100
+    if inp.opex_lump_sum_enabled and e.capex_subsidy:
+        # Bewusste Abweichung (16.12.2026): OPEX-Pauschale auf CAPEX vor Förderung (Excel: nach Förderung).
+        delta = (e.opex_total + e.opex_subsidy) * e.capex_subsidy / e.capex_gross
+        ref["B2!G131"] += delta
+        ref["B2!F3"] += delta / e.h2_kg_per_year
+        ref["B2!F4"] += delta / e.h2_kg_per_year / HHV_KWH_PER_KG_H2 * 100
     ziele = {
         "B3!G5": e.capex_gross, "B2!F169": e.capex_subsidy, "B2!G19": e.capex_net, "B2!G20": e.capex_specific_eur_per_kw,
         "B2!F174": e.opex_subsidy, "B2!G131": e.opex_total, "B2!G159": e.financing_total,

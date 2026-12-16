@@ -110,7 +110,9 @@ def test_viertelstundenrechnung_mit_stundendaten_mit_batterie_nahezu_identisch()
             "power_sale_enabled": True}
     r1, e1 = _rechne(over, 1)
     r4, e4 = _rechne(over, 4)
-    assert e4.lcoh_eur_per_kg == pytest.approx(e1.lcoh_eur_per_kg, rel=2e-3)
+    # 3e-3 statt 2e-3: seit 16.12.2026 zählen Batterieverluste nicht mehr als verkaufter Strom, die Verluste
+    # unterscheiden sich zwischen Stunden- und Viertelstundenraster etwas stärker.
+    assert e4.lcoh_eur_per_kg == pytest.approx(e1.lcoh_eur_per_kg, rel=3e-3)
     assert r4.section7_hours == pytest.approx(r1.section7_hours, rel=2e-2)
 
 

@@ -89,7 +89,7 @@ HELP: dict[str, str] = {
     "stack_interest_rate": "Zinssatz für den Kredit, mit dem Stacktausche teilweise finanziert werden. Die erste Laufzeithälfte wird als Rücklage angespart, die zweite Hälfte finanziert; Tauschkosten und Kreditzinsen werden gleichmäßig auf die Laufzeit verteilt.",
     # ---- OPEX
     "opex_lump_sum_enabled": "Ist die Option aktiv, werden die OPEX pauschal als Anteil am CAPEX angesetzt und die Einzelpositionen (Wartung, Personal, Rückstellungen, Wasser, Sonstige) entfallen.",
-    "opex_lump_sum_share_of_capex": "Pauschale OPEX pro Jahr als Anteil am CAPEX (nach Förderung).",
+    "opex_lump_sum_share_of_capex": "Pauschale OPEX pro Jahr als Anteil am CAPEX (vor Förderung).",
     "opex_lump_sum_escalation": "Jährliche nominale Preissteigerung der pauschalen OPEX. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "maintenance_share_of_capex": "Jährliche Kosten für Wartung und Instandhaltung als Anteil am CAPEX (vor Förderung).",
     "maintenance_escalation": "Jährliche nominale Preissteigerung der Wartungskosten. Gerechnet wird mit dem Preis des jeweiligen Jahres.",

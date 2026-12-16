@@ -29,8 +29,12 @@ def test_stromkosten(name):
     assert pc.cost_total_before_subsidy == pytest.approx(ref["B5!V21"], rel=1e-9, abs=1e-6)
     assert pc.power_subsidy == pytest.approx(ref["B2!F179"], rel=1e-9, abs=1e-6)
     assert pc.cost_total == pytest.approx(ref["B2!G59"], rel=1e-9, abs=1e-6)
-    assert pc.sale_revenue_spot == pytest.approx(ref["B5!V31"], rel=1e-9, abs=1e-6)
-    assert pc.sale_revenue_ppa == pytest.approx(ref["B5!V32"], rel=1e-9, abs=1e-6)
+    # Bewusste Abweichung (16.12.2026): verkauft wird nur der tatsächliche Überschuss, die Excel rechnet
+    # Bezug - Verbrauch und zählt damit Batterieverluste mit.
+    excel_kwh = pc.total_procurement_kwh - pc.consumption_total_kwh
+    faktor = pc.surplus_kwh / excel_kwh if excel_kwh else 1.0
+    assert pc.sale_revenue_spot == pytest.approx(ref["B5!V31"] * faktor, rel=1e-9, abs=1e-6)
+    assert pc.sale_revenue_ppa == pytest.approx(ref["B5!V32"] * faktor, rel=1e-9, abs=1e-6)
 
 
 @pytest.mark.parametrize("name", FAELLE)

@@ -176,7 +176,8 @@ def compute_economics(r: OperationResult, year: int | None = None) -> Economics:
     if not inp.opex_lump_sum_enabled:
         opex = maintenance + personnel + provisions + water + other - opex_subsidy
     else:
-        opex = esc(inp.opex_lump_sum_share_of_capex * capex_net, inp.opex_lump_sum_escalation) - opex_subsidy
+        # Pauschale wie die Einzelpositionen auf die Investition vor Förderung (Excel: nach Förderung)
+        opex = esc(inp.opex_lump_sum_share_of_capex * capex, inp.opex_lump_sum_escalation) - opex_subsidy
 
     # ---- Finanzierung (Blatt 2, F161:G159)
     def annuity(amount: float, rate: float) -> float:
