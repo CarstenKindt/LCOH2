@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 
 from lcoh import constants as k
@@ -63,6 +64,37 @@ class OperationResult:
     battery_cycles: int
     iterations: int
     steps_per_hour: int = 1
+    thg_eligible_share: float = 1.0   # Anteil des Elektrolysestroms aus PPA, §7 und §13k (nicht „Spotmarkt generell“)
+
+
+def thg_eligible_share(hourly: pd.DataFrame, battery_efficiency: float = 1.0) -> float:
+    """Anteil des verbrauchten Stroms, der nicht aus „Spotmarkt generell“ stammt (je Zeitschritt bilanziert).
+
+    Spotmarkt-Strom deckt im Zeitschritt zuerst den Verbrauch, ein Rest wird geladen. Der Speicher führt Buch, welcher
+    Anteil seines Inhalts aus dem Spotmarkt stammt; Entladungen tragen diesen Anteil in den Verbrauch."""
+    cons = hourly["consumption_kwh"].to_numpy(dtype=float)
+    total = float(cons.sum())
+    spot = hourly["spot_kwh"].to_numpy(dtype=float)
+    if total <= 0 or float(spot.sum()) <= 0:
+        return 1.0
+    ch = hourly["battery_charge_kwh"].to_numpy(dtype=float)
+    dis = hourly["battery_discharge_kwh"].to_numpy(dtype=float)
+    eta = float(np.sqrt(min(max(battery_efficiency, 1e-6), 1.0)))
+    soc = soc_spot = 0.0
+    spot_used = 0.0
+    for t in range(len(cons)):
+        frac = soc_spot / soc if soc > 1e-9 else 0.0
+        out = dis[t] / eta
+        soc_spot -= out * frac
+        soc -= out
+        from_dis = min(dis[t], cons[t])
+        direct = min(spot[t], max(cons[t] - from_dis, 0.0))
+        spot_used += direct + from_dis * frac
+        charged = min(max(spot[t] - direct, 0.0), ch[t])
+        soc += ch[t] * eta
+        soc_spot += charged * eta
+        soc, soc_spot = max(soc, 0.0), min(max(soc_spot, 0.0), max(soc, 0.0))
+    return max(0.0, 1.0 - spot_used / total)
 
 
 def _dispatch(inp, ts, market, power, steps_per_hour, excel_shift):
@@ -110,4 +142,5 @@ def run_operation(inp: Inputs, ts: pd.DataFrame, max_iter: int = 20,
         h2_kg_per_year=h2_energy / k.HHV_KWH_PER_KG_H2,
         section7_hours=int((hourly["s7_kwh"] > 0).sum()) / steps_per_hour,
         section13k_hours=int((hourly["s13k_kwh"] > 0).sum()) / steps_per_hour,
-        battery_cycles=cycles, iterations=i, steps_per_hour=steps_per_hour)
+        battery_cycles=cycles, iterations=i, steps_per_hour=steps_per_hour,
+        thg_eligible_share=thg_eligible_share(hourly, inp.battery_efficiency if inp.battery_enabled else 1.0))

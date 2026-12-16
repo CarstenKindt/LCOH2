@@ -119,7 +119,7 @@ VISIBLE = {
     "thg_adjustment_factor": lambda v: v["thg_enabled"], "thg_price_escalation": lambda v: v["thg_enabled"],
     "power_sale_mode": lambda v: v["power_sale_enabled"],
     "power_sale_ppa_price_eur_per_mwh": lambda v: v["power_sale_enabled"] and v["power_sale_mode"] == "PPA",
-    "power_sale_ppa_escalation": lambda v: v["power_sale_enabled"],
+    "power_sale_ppa_escalation": lambda v: v["power_sale_enabled"] and v["power_sale_mode"] == "PPA",
     "oxygen_price_eur_per_t": lambda v: v["oxygen_enabled"], "oxygen_price_escalation": lambda v: v["oxygen_enabled"],
     "heat_price_eur_per_mwh": lambda v: v["waste_heat_enabled"], "heat_usable_share": lambda v: v["waste_heat_enabled"],
     "heat_price_escalation": lambda v: v["waste_heat_enabled"],

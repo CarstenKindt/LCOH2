@@ -3,7 +3,7 @@ from __future__ import annotations
 
 HELP: dict[str, str] = {
     # ---- System
-    "commissioning_year": "Kalenderjahr der Inbetriebnahme. Es bestimmt, ab welchem Jahr die THG-Quote (Quotenhöhe, Preis und Anrechnungsfaktoren) in die Erlösrechnung eingeht. Die Stundenzeitreihen für Wind, PV und Preise werden dadurch nicht verschoben.",
+    "commissioning_year": "Kalenderjahr der Inbetriebnahme. Es bestimmt, ab welchem Jahr die THG-Quote (Quotenhöhe und Anrechnungsfaktoren) in die Erlösrechnung eingeht; der eingegebene THG-Preis gilt in diesem Jahr. Die Stundenzeitreihen für Wind, PV und Preise werden dadurch nicht verschoben.",
     "electrolyzer_power_kw": "Elektrische Nennleistung des Elektrolyseurs in kW. Peripherie und Verdichter kommen zur Systemleistung hinzu und werden separat berechnet.",
     "capex_electrolyzer_eur_per_kw": "Spezifische Investitionskosten des Elektrolyseurs (Stacks und Systemtechnik) je kW Elektrolyseurleistung. Sie dienen zugleich als Basis für die Kosten eines Stacktausches.",
     "project_lifetime_years": "Betrachtungszeitraum des Projekts in Jahren. Über diesen Zeitraum werden Kosten, Erlöse und Wasserstoffmengen jedes Jahres abgezinst; er bestimmt auch die Zahl der Stacktausche.",
@@ -51,8 +51,8 @@ HELP: dict[str, str] = {
     "ppa_pap_price_escalation": "Jährliche nominale Preissteigerung der Pay-as-Produced-PPAs (PV und Wind). Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     # ---- Spotmarkt
     "spot_max_price_eur_per_mwh": "Höchster Börsenpreis in Euro je MWh, bei dem noch Strom am Spotmarkt bezogen wird. Er gilt auch als Obergrenze für die Preisschwelle des Strombezugs nach §7.",
-    "spot_price_escalation": "Jährliche nominale Veränderung der Börsenpreise; sie gilt für die Marktpreise und den eigenen Preis. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
-    "spot_enabled": "Erlaubt den Zukauf von Strom am Spotmarkt, wenn die Anlage mit den übrigen Quellen nicht ausgelastet ist und der Börsenpreis unter dem Höchstpreis liegt.",
+    "spot_price_escalation": "Jährliche nominale Veränderung der Börsenpreise; sie gilt für die Marktpreise und den eigenen Preis, für den Bezug nach §7 und für den Verkauf von Überschussstrom am Spotmarkt. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
+    "spot_enabled": "Erlaubt den Zukauf von Strom am Spotmarkt, wenn die Anlage mit den übrigen Quellen nicht ausgelastet ist und der Börsenpreis unter dem Höchstpreis liegt. Wasserstoff aus diesem Strom wird nicht auf die THG-Quote angerechnet.",
     "spot_price_source": "„Marktpreise“: stündliche Börsenpreise aus den hinterlegten Daten. „Eigene Preise“: ein fester Preis für die Kostenrechnung (die Auswahl der Bezugsstunden richtet sich weiter nach den Marktpreisen).",
     "spot_own_price_eur_per_mwh": "Eigener, konstanter Spotmarktpreis in Euro je MWh für die Kostenrechnung.",
     # ---- §7
@@ -119,18 +119,18 @@ HELP: dict[str, str] = {
     "power_subsidy_eur_per_kg": "Strompreisförderung in Euro je erzeugtem Kilogramm Wasserstoff.",
     "power_subsidy_eur_per_mwh": "Strompreisförderung in Euro je verbrauchter MWh Strom.",
     # ---- THG
-    "thg_enabled": "Berücksichtigt Erlöse aus der THG-Quote. Der Wasserstoff muss dafür im Mobilitätssektor eingesetzt werden.",
-    "thg_price_eur_per_t": "Preis der THG-Quote in Euro je Tonne CO₂ im Jahr 2026. In den Folgejahren steigt er um die jährliche Preissteigerung, höchstens bis 600 €/t.",
+    "thg_enabled": "Berücksichtigt Erlöse aus der THG-Quote. Der Wasserstoff muss dafür im Mobilitätssektor eingesetzt werden. Angerechnet wird nur Wasserstoff aus Strom der PPAs, nach §7 und nach §13k, nicht aus „Spotmarkt generell“.",
+    "thg_price_eur_per_t": "Preis der THG-Quote in Euro je Tonne CO₂ im Jahr der Inbetriebnahme. In den Folgejahren steigt er um die jährliche Preissteigerung, höchstens bis 600 €/t.",
     "thg_mobility_share": "Anteil des erzeugten Wasserstoffs, der im Mobilitätssektor eingesetzt wird und THG-Erlöse bringt.",
     "thg_producer_share": "Anteil der THG-Erlöse, der beim Erzeuger verbleibt (der Rest geht z. B. an die Tankstelle).",
     "thg_h2_intensity_kgco2_per_gj": "Treibhausgasintensität des erzeugten Wasserstoffs in kg CO₂-Äquivalent je GJ. Je niedriger, desto größer die Minderung gegenüber dem fossilen Basiswert.",
     "thg_adjustment_factor": "Anpassungsfaktor für die Antriebsart: 0,4 für Brennstoffzellen-Elektroantriebe, 1,0 für Verbrennungsmotoren.",
-    "thg_price_escalation": "Jährliche nominale Preissteigerung der THG-Quote ab 2026, begrenzt auf 600 €/t. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
+    "thg_price_escalation": "Jährliche nominale Preissteigerung der THG-Quote ab dem Jahr der Inbetriebnahme, begrenzt auf 600 €/t. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     # ---- Weitere Einnahmen
     "power_sale_enabled": "Verkauft nicht benötigten Strom (Überschuss aus PPA und anderen Quellen).",
     "power_sale_mode": "„Spotmarkt“: Verkauf zum Börsenpreis der jeweiligen Stunde. „PPA“: Verkauf zu einem festen Preis.",
     "power_sale_ppa_price_eur_per_mwh": "Fester Verkaufspreis in Euro je MWh bei Verkauf über PPA.",
-    "power_sale_ppa_escalation": "Jährliche nominale Preisentwicklung des Stromverkaufspreises. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
+    "power_sale_ppa_escalation": "Jährliche nominale Preisentwicklung des PPA-Verkaufspreises. Beim Verkauf am Spotmarkt gilt die Preisentwicklung des Spotmarkts. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "oxygen_price_eur_per_t": "Verkaufspreis für Sauerstoff in Euro je Tonne.",
     "oxygen_price_escalation": "Jährliche nominale Preissteigerung beim Sauerstoff. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "heat_price_eur_per_mwh": "Verkaufspreis für Abwärme in Euro je MWh.",

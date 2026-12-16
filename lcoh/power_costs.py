@@ -154,7 +154,7 @@ def power_costs(r: OperationResult, year: int | None = None) -> PowerCosts:
         sale_spot_raw = float(h["surplus_revenue_eur"].sum()) / surplus * m * spot_ratio
     else:
         sale_spot_raw = 0.0
-    sale_spot = esc(sale_spot_raw, inp.power_sale_ppa_escalation)
+    sale_spot = sale_spot_raw  # Börsenpreise tragen bereits die Preisentwicklung des Spotmarkts
     sale_ppa = (esc(inp.power_sale_ppa_price_eur_per_mwh, inp.power_sale_ppa_escalation)
                 if inp.power_sale_enabled and inp.power_sale_mode == "PPA" else 0.0)
     if inp.battery_enabled and inp.battery_optimize:
