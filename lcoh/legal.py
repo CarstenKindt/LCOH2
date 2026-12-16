@@ -55,5 +55,5 @@ DATENSCHUTZ = """
 [Die Datenschutzerklärung wird von der Hochschule Flensburg bzw. dem Datenschutzbeauftragten geliefert und hier eingefügt.]
 
 Hinweis zum Umgang mit Eingaben: Hochgeladene Zeitreihen und eingegebene Werte werden nur für die laufende Sitzung
-verwendet. Das Tool speichert sie nicht dauerhaft; Eingabedateien (.json) werden ausschließlich auf Ihrem Gerät abgelegt.
+verwendet. Der Rechner speichert sie nicht dauerhaft; Eingabedateien (.json) werden ausschließlich auf Ihrem Gerät abgelegt.
 """

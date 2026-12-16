@@ -367,7 +367,7 @@ def render_levies() -> None:
             with c[4]:
                 field(f"levy_rest_{name}_exempt", label="befreit")
         c = st.columns([2.2, 1.4, 1.1, 1.4, 1.1])
-        c[0].markdown("Leistungspreis [€/kW·Monat]", help="Monatlicher Preis für die bezogene Leistung. Er wirkt nur, "
+        c[0].markdown("Leistungspreis [€/(kW·Monat)]", help="Monatlicher Preis für die bezogene Leistung. Er wirkt nur, "
                       "wenn der Leistungspreis nicht befreit ist.")
         with c[1]:
             field("demand_charge_ely_eur_per_kw_month", hide_label=True)
@@ -415,7 +415,7 @@ with st.sidebar:
             st.session_state["_loaded"] = (upload.name, upload.size)
             st.rerun()
         except Exception:
-            st.error("Die Datei konnte nicht gelesen werden. Bitte eine mit diesem Tool gespeicherte Datei verwenden.")
+            st.error("Die Datei konnte nicht gelesen werden. Bitte eine mit diesem Rechner gespeicherte Datei verwenden.")
     if st.button("Standardwerte laden", width="stretch",
                  help="Füllt alle Eingabefelder mit sinnvollen Beispielwerten. Diese können Sie anschließend anpassen."):
         S.update(DEFAULTS)
@@ -676,12 +676,12 @@ DEFAULT_ORIGIN = {
 
 SERIES_HELP = {
     "pv_kwh_per_kw": (
-        "Stündliches Erzeugungsprofil der Anlage hinter PPA 1, angegeben als Erzeugung je installiertem kW und Zeitintervall (Stunde oder Viertelstunde; z. B. Photovoltaik). "
-        "Das Tool multipliziert es mit der installierten Leistung von PPA 1; daraus ergibt sich der stündliche Strombezug. "
+        "Erzeugungsprofil der Anlage hinter PPA 1, angegeben als Erzeugung je installiertem kW und Zeitintervall (Stunde oder Viertelstunde; z. B. Photovoltaik). "
+        "Der Rechner multipliziert es mit der installierten Leistung von PPA 1; daraus ergibt sich der Strombezug je Zeitintervall. "
         "Hinterlegt ist ein Photovoltaik-Profil für Husum im Jahr 2025 (Zeitbezug MEZ, ohne Umstellung auf Sommerzeit)."),
     "wind_kwh_per_kw": (
-        "Stündliches Erzeugungsprofil der Anlage hinter PPA 2, angegeben als Erzeugung je installiertem kW und Zeitintervall (Stunde oder Viertelstunde; z. B. Windkraft). "
-        "Das Tool multipliziert es mit der installierten Leistung von PPA 2; daraus ergibt sich der stündliche Strombezug. "
+        "Erzeugungsprofil der Anlage hinter PPA 2, angegeben als Erzeugung je installiertem kW und Zeitintervall (Stunde oder Viertelstunde; z. B. Windkraft). "
+        "Der Rechner multipliziert es mit der installierten Leistung von PPA 2; daraus ergibt sich der Strombezug je Zeitintervall. "
         "Hinterlegt ist das Windprofil Husum für das Jahr 2025 (Zeitbezug MEZ, ohne Umstellung auf Sommerzeit)."),
     "day_ahead": (
         "Börsenstrompreis (Day-Ahead) je Stunde bzw. Viertelstunde. Er bestimmt den Preis beim Strombezug am Spotmarkt und nach §7 der 37. BImSchV "
@@ -693,8 +693,8 @@ SERIES_HELP = {
         "„Jahresdaten“ gewählt ist."),
     "section13k_kwh": (
         "Energiemenge je Zeitintervall (Stunde oder Viertelstunde), die im Netz sonst abgeregelt würde und für „Nutzen statt Abregeln“ (§13k EnWG) bezogen werden "
-        "kann. Sie begrenzt den Bezug nach §13k je Stunde. Hochgeladene Reihen dürfen Energie (kWh, MWh) oder Leistung (kW, MW) enthalten; "
-        "das Tool erkennt die Einheit an der Überschrift (Dateien der Netztransparenz mit Regionsname, z. B. „T5“, gelten als MW) und rechnet "
+        "kann. Sie begrenzt den Bezug nach §13k je Zeitintervall. Hochgeladene Reihen dürfen Energie (kWh, MWh) oder Leistung (kW, MW) enthalten; "
+        "der Rechner erkennt die Einheit an der Überschrift (Dateien der Netztransparenz mit Regionsname, z. B. „T5“, gelten als MW) und rechnet "
         "selbst in Energie je Viertelstunde um. Ohne erkennbare Einheit gilt kWh je Intervall. Wirkt nur, wenn §13k eingeschaltet ist."),
 }
 
@@ -725,7 +725,7 @@ def render_data_tab(inp) -> None:
     with st.expander("Informationen zu eigenen Preisen & Zeitreihen"):
         st.markdown(
             "**Standardwerte**\n"
-            "- Im Standard rechnet das Tool mit den hinterlegten Reihen (Erzeugungsprofile und Preise 2025).\n"
+            "- Im Standard verwendet der Rechner die hinterlegten Reihen (Erzeugungsprofile und Preise 2025).\n"
             "- Eigene Reihen dürfen als Stunden-, Viertelstunden- oder gemischte Werte (z. B. das Jahr 2025) hochgeladen werden "
             "(.csv oder .txt). Eine hochgeladene Reihe ersetzt die hinterlegte.\n"
             "- Die Reihen gelten für die gesamte Projektlaufzeit; die jährlichen Preisentwicklungen werden darauf angewendet.\n\n"
@@ -736,14 +736,14 @@ def render_data_tab(inp) -> None:
             "Erzeugungsprofil und Börsenpreis zeitlich zusammenpassen.\n"
             "- Zeitraum ist ein Jahr ohne 29. Februar. Bei einem Schaltjahr wird der 29. Februar automatisch entfernt.\n\n"
             "**Auflösung und Rechenraster**\n"
-            "- Das Tool rechnet immer in Viertelstunden (35.040 Schritte pro Jahr), unabhängig von der Auflösung Ihrer Daten. "
+            "- Der Rechner rechnet immer in Viertelstunden (35.040 Schritte pro Jahr), unabhängig von der Auflösung Ihrer Daten. "
             "Stundenwerte werden dazu auf vier Viertelstunden gelegt (Preise und Leistungen bleiben gleich, Energie je Viertelstunde "
             "ein Viertel).\n"
             "- **Stundenwerte:** genau 8.760 Werte, einer je Stunde.\n"
             "- **Viertelstundenwerte:** genau 35.040 Werte, einer je Viertelstunde (seit dem 01.10.2025 am Day-Ahead-Markt üblich).\n"
             "- **Gemischte Auflösung** (z. B. 2025: bis 30.09. Stundenwerte, danach Viertelstundenwerte): Die Datei braucht eine Spalte "
             "mit dem Zeitstempel (Datum und Uhrzeit, z. B. „01.10.2025 00:15“ oder „2025-10-01 00:15“) vor dem Wert; Datum und "
-            "Uhrzeit dürfen auch in zwei Spalten stehen. Aus dem Abstand zum nächsten Zeitstempel erkennt das Tool, ob der Wert "
+            "Uhrzeit dürfen auch in zwei Spalten stehen. Aus dem Abstand zum nächsten Zeitstempel erkennt der Rechner, ob der Wert "
             "eine Stunde oder eine Viertelstunde gilt.\n\n"
             "**Dateiformat**\n"
             "- .csv oder .txt. Am einfachsten ist eine Spalte mit einer Zahl pro Zeile. Bei mehreren Spalten "
@@ -756,13 +756,13 @@ def render_data_tab(inp) -> None:
             "(Viertelstunde: höchstens 0,25).\n"
             "- §13k: Energie (kWh, MWh) oder Leistung (kW, MW) sind möglich; die Einheit wird an der Überschrift erkannt.\n\n"
             "**Prüfung**\n"
-            "- Das Tool prüft Anzahl, Zeitabstände und Lesbarkeit der Zahlen und nennt bei Fehlern die betroffene Zeile. "
+            "- Der Rechner prüft Anzahl, Zeitabstände und Lesbarkeit der Zahlen und nennt bei Fehlern die betroffene Zeile. "
             "Ob die Werte sinnvoll sind, müssen Sie selbst sicherstellen.\n"
             "- Fehlt am Jahresende höchstens eine Stunde, wird der letzte Wert dafür fortgeschrieben und ein Hinweis angezeigt.\n\n"
             "**Gültigkeit**\n"
             "- Hochgeladene Reihen gelten nur für die laufende Sitzung. Sie werden **nicht** in der gespeicherten "
             "Eingabedatei (.json) abgelegt und müssen nach einem Neuladen der Seite erneut hochgeladen werden. Mit „Auf Standard "
-            "zurücksetzen“ nutzt das Tool wieder die hinterlegte Reihe.")
+            "zurücksetzen“ nutzt der Rechner wieder die hinterlegte Reihe.")
     defaults = load_default_timeseries()
     profiles = load_default_profiles()
     series_info = {
@@ -857,13 +857,13 @@ with st.sidebar:
               help="Wasserstoffgestehungskosten (LCOH₂): alle Kosten über die Projektlaufzeit, abzüglich Förderungen und Zusatzeinnahmen, je kg Wasserstoff.")
     st.caption(f"{de(e.lcoh_ct_per_kwh)} ct/kWh (Brennwert)  \n{de(e.h2_kg_per_year / 1000, 0)} t Wasserstoff pro Jahr  \n"
                f"{de(r.full_load_hours, 0)} h/a Ø Auslastung (Volllaststunden)  \n"
-               f"{de(r.full_load_hours / 87.6, 1)} % Auslastung")
+               f"{de(r.full_load_hours / 87.6, 1)} % Auslastung Elektrolyseur")
     st.download_button("Eingaben speichern (.json)", json.dumps(S, ensure_ascii=False, indent=1, default=float),
                        "eingaben_lcoh2.json", "application/json", width="stretch")
 
 # ---------------------------------------------------------------- Kennzahlen
 pc = e.power
-green_share = 1 - pc.spot_kwh / pc.total_procurement_kwh if pc.total_procurement_kwh else 0.0
+green_share = r.thg_eligible_share  # Anteil des Verbrauchs ohne Strom aus „Spotmarkt generell“
 system_util = pc.consumption_total_kwh / (r.power.total_kw * 8760) if r.power.total_kw else 0.0
 run_hours = int((r.hourly["consumption_kwh"] > 0).sum()) * DT
 full_hours = int((r.hourly["consumption_kwh"] >= r.power.total_kw * DT * 0.99999).sum()) * DT
@@ -871,7 +871,7 @@ part_hours = run_hours - full_hours
 avg_power_price = e.power_cost / (pc.total_procurement_kwh / 1000) if pc.total_procurement_kwh else 0.0
 HELP_AVG_PRICE = ("Jährliche Stromkosten einschließlich Netzentgelten, Umlagen und Abgaben (nach Befreiungen), geteilt durch die "
                   "gesamte bezogene Strommenge.")
-HELP_GREEN = ("Anteil des bezogenen Stroms, der nicht aus dem Spotmarkt (Netzmix) stammt. PPA (PPA 1, PPA 2, Grundlast), "
+HELP_GREEN = ("Anteil des verbrauchten Stroms, der nicht aus „Spotmarkt generell“ (Netzmix) stammt; nur dieser Wasserstoff wird auf die THG-Quote angerechnet. PPA (PPA 1, PPA 2, Grundlast), "
               "§7 und §13k werden als RFNBO-konform gewertet. Vereinfachte Annahme; sie ersetzt keine Prüfung der "
               "RFNBO-Kriterien im Einzelfall.")
 
@@ -928,7 +928,7 @@ section_sum(A, "Sauerstoff", capex_pair("Sauerstoffsystem"))
 section_sum(A, "Wasserstoff-Aufbereitung", capex_pair("H₂-Aufbereitung"))
 section_sum(A, "Leistung BoP", [("Leistung BoP", f"{de(r.power.peripherals_kw, 0)} kW")])
 section_sum(A, "Batteriesystem (Kosten)", capex_pair("Batteriesystem") if inp.battery_enabled else [("Kosten", eur(0))])
-section_sum(A, "Stacktausch", per_year("Kosten pro Jahr", e.stack_cost_per_year) + [("Tausche", f"{r.stack_replacements}")])
+section_sum(A, "Stacktausch", per_year("Kosten pro Jahr", e.stack_cost_per_year) + [("Anzahl Stacktausche", f"{r.stack_replacements}")])
 section_sum(A, "Individuelle CAPEX", capex_pair("Individuelle CAPEX"))
 section_sum(P, "Preisentwicklung PPA", per_year("PPA-Kosten", pc.cost_pv + pc.cost_wind + pc.cost_baseload))
 section_sum(P, "Spotmarkt und Börsenpreise", per_year("Spotmarkt-Kosten", pc.cost_spot))
@@ -944,7 +944,8 @@ section_sum(F, "Finanzierung", per_year("Kapitalkosten", e.financing_total))
 section_sum(F, "CAPEX-Förderung", [("Fördersumme", eur(e.capex_subsidy))])
 section_sum(F, "OPEX-Förderung", per_year("Förderung", e.opex_subsidy))
 section_sum(F, "Strompreisförderung", per_year("Förderung", pc.power_subsidy))
-section_sum(R, "THG-Minderungsmenge", per_year("Einnahmen", e.revenue_thg))
+section_sum(R, "THG-Minderungsmenge", per_year("Einnahmen", e.revenue_thg)
+            + [("Anrechenbarer Wasserstoff", f"{de(r.thg_eligible_share * 100, 1)} %")])
 section_sum(R, "Verkauf von Überschussstrom", per_year("Einnahmen", e.revenue_power_spot + e.revenue_power_ppa))
 section_sum(R, "Sauerstoff", per_year("Einnahmen", e.revenue_oxygen))
 section_sum(R, "Abwärme", per_year("Einnahmen", e.revenue_heat))

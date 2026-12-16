@@ -84,10 +84,9 @@ def simulate_dispatch_optimized(inp: Inputs, ts: pd.DataFrame, market: MarketSer
     if not inp.power_sale_enabled:
         psale = np.zeros(n)
     elif inp.power_sale_mode == "PPA":
-        psale = np.full(n, inp.power_sale_ppa_price_eur_per_mwh / 1000.0)
+        psale = np.full(n, inp.power_sale_ppa_price_eur_per_mwh / 1000.0 * average_escalation_factor(inp.power_sale_ppa_escalation, years))
     else:
-        psale = price_sale / 1000.0
-    psale = psale * average_escalation_factor(inp.power_sale_ppa_escalation, years)
+        psale = price_sale / 1000.0   # Börsenpreise tragen bereits die Preisentwicklung des Spotmarkts
 
     # PPA-Strom versorgt zuerst den Elektrolyseur; nur der Überschuss darüber kann verkauft oder geladen werden.
     # Netzstrom füllt nur auf und nur bis zur Batterieeingangsleistung (Bezug insgesamt <= P_in); ist die PPA allein

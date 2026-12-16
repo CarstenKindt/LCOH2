@@ -3,12 +3,12 @@ from __future__ import annotations
 
 HELP: dict[str, str] = {
     # ---- System
-    "commissioning_year": "Kalenderjahr der Inbetriebnahme. Es bestimmt, ab welchem Jahr die THG-Quote (Quotenhöhe, Preis und Anrechnungsfaktoren) in die Erlösrechnung eingeht. Die Stundenzeitreihen für Wind, PV und Preise werden dadurch nicht verschoben.",
+    "commissioning_year": "Kalenderjahr der Inbetriebnahme. Es bestimmt, ab welchem Jahr die THG-Quote (Quotenhöhe und Anrechnungsfaktoren) in die Erlösrechnung eingeht; der eingegebene THG-Preis gilt in diesem Jahr. Die Stundenzeitreihen für Wind, PV und Preise werden dadurch nicht verschoben.",
     "electrolyzer_power_kw": "Elektrische Nennleistung des Elektrolyseurs in kW. Peripherie und Verdichter kommen zur Systemleistung hinzu und werden separat berechnet.",
-    "capex_electrolyzer_eur_per_kw": "Spezifische Investitionskosten des Elektrolyseurs (Stacks und Systemtechnik) je kW Elektrolyseurleistung. Sie dienen zugleich als Basis für die Kosten eines Stacktausches.",
+    "capex_electrolyzer_eur_per_kw": "Spezifische Investitionskosten des Elektrolyseurs (Stacks und Systemtechnik) je kW Elektrolyseurleistung. Sie dienen zugleich als Basis für die Kosten eines Stacktauschs.",
     "project_lifetime_years": "Betrachtungszeitraum des Projekts in Jahren. Über diesen Zeitraum werden Kosten, Erlöse und Wasserstoffmengen jedes Jahres abgezinst; er bestimmt auch die Zahl der Stacktausche.",
     "electrolyzer_efficiency": "Wirkungsgrad des Elektrolyseurs zu Beginn der Stacklaufzeit, bezogen auf den Brennwert des Wasserstoffs (39,4 kWh/kg). Durch die Degradation sinkt er im Lauf der Zeit; gerechnet wird mit dem Wert des jeweiligen Jahres.",
-    "min_part_load": "Kleinste Auslastung des gesamten Systems, bei der die Anlage noch läuft. Steht in einer Stunde weniger Strom zur Verfügung, wird die Anlage in dieser Stunde abgeschaltet.",
+    "min_part_load": "Kleinste Auslastung des gesamten Systems, bei der die Anlage noch läuft. Steht in einem Zeitschritt (Viertelstunde) weniger Strom zur Verfügung, wird die Anlage in diesem Zeitschritt abgeschaltet.",
     # ---- CAPEX
     "capex_epc_eur_per_kw": "Kosten für Planung, Beschaffung und Bau (Engineering, Procurement, Construction) je kW Elektrolyseurleistung.",
     "capex_bop_eur_per_kw": "Kosten der Anlagenperipherie (Balance of Plant, z. B. Wasseraufbereitung, Kühlung, Gleichrichter, Leittechnik) je kW Elektrolyseurleistung.",
@@ -20,7 +20,7 @@ HELP: dict[str, str] = {
     "capex_oxygen_eur_per_kw": "Investitionskosten des Sauerstoffsystems (Aufbereitung, Speicherung) je kW Elektrolyseurleistung.",
     "h2_processing_mode": "„Verdichtung“: Der Wasserstoff wird auf einen Ausgangsdruck verdichtet; der Verdichter braucht Strom und erhöht die Systemleistung. „Direkt“: Der Wasserstoff wird ohne Verdichtung abgegeben.",
     "capex_h2_compression_eur_per_kw": "Investitionskosten des Verdichtersystems für Wasserstoff je kW Elektrolyseurleistung (nur bei „Verdichtung“).",
-    "capex_h2_direct_eur_per_kw": "Investitionskosten der direkten Wasserstoffabgabe ohne Verdichter je kW Elektrolyseurleistung (nur bei „direkt“).",
+    "capex_h2_direct_eur_per_kw": "Investitionskosten der direkten Wasserstoffabgabe ohne Verdichter je kW Elektrolyseurleistung (nur bei „Direkt“).",
     "capex_custom_1_eur_per_kw": "Weitere, selbst definierte Investitionskosten je kW Elektrolyseurleistung, zum Beispiel für Netzanschluss oder Wasserstoffspeicher. Mehrere Posten bitte zu einem Wert zusammenfassen.",
     "capex_custom_2_share_of_electrolyzer": "Weitere, selbst definierte Investitionskosten als Anteil der Elektrolyseurkosten, zum Beispiel für einen Wasserstoffspeicher.",
     "capex_custom_3_eur": "Weitere, selbst definierte Investitionskosten als einmaliger Betrag in Euro.",
@@ -41,9 +41,9 @@ HELP: dict[str, str] = {
     "ppa_baseload_kw": "Konstante Bezugsleistung des Grundlast-PPA in kW (entspricht kWh pro Stunde).",
     "ppa_baseload_price_eur_per_mwh": "Strompreis des Grundlast-PPA in Euro je MWh zu Beginn des Projekts.",
     "ppa_baseload_price_escalation": "Jährliche nominale Preissteigerung des Grundlast-PPA. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
-    "ppa_pv_enabled": "Schaltet PPA 1 (Pay as Produced) zu: Der Strombezug folgt dem hinterlegten Erzeugungsprofil (Standard: PV-Anlage).",
-    "ppa_wind_enabled": "Schaltet PPA 2 (Pay as Produced) zu: Der Strombezug folgt dem hinterlegten Erzeugungsprofil (Standard: Windanlage).",
-    "ppa_pap_enabled": "Schaltet PPA-Verträge „Pay as Produced“ zu: Der Strombezug folgt der Erzeugung der PV- und Windanlage (hinterlegte Stundenprofile).",
+    "ppa_pv_enabled": "Schaltet PPA 1 (Pay-as-Produced) zu: Der Strombezug folgt dem hinterlegten Erzeugungsprofil (Standard: PV-Anlage).",
+    "ppa_wind_enabled": "Schaltet PPA 2 (Pay-as-Produced) zu: Der Strombezug folgt dem hinterlegten Erzeugungsprofil (Standard: Windanlage).",
+    "ppa_pap_enabled": "Schaltet PPA-Verträge „Pay-as-Produced“ zu: Der Strombezug folgt der Erzeugung der PV- und Windanlage (hinterlegte Stundenprofile).",
     "ppa_pv_kw": "Installierte Leistung der PV-Anlage im PPA in kW. Der Bezug ergibt sich aus der PV-Zeitreihe (kWh je kW und Stunde) multipliziert mit dieser Leistung.",
     "ppa_pv_price_eur_per_mwh": "Strompreis des PV-PPA in Euro je MWh zu Beginn des Projekts.",
     "ppa_wind_kw": "Installierte Leistung der Windanlage im PPA in kW. Der Bezug ergibt sich aus der Wind-Zeitreihe (kWh je kW und Stunde) multipliziert mit dieser Leistung.",
@@ -51,8 +51,8 @@ HELP: dict[str, str] = {
     "ppa_pap_price_escalation": "Jährliche nominale Preissteigerung der Pay-as-Produced-PPAs (PV und Wind). Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     # ---- Spotmarkt
     "spot_max_price_eur_per_mwh": "Höchster Börsenpreis in Euro je MWh, bei dem noch Strom am Spotmarkt bezogen wird. Er gilt auch als Obergrenze für die Preisschwelle des Strombezugs nach §7.",
-    "spot_price_escalation": "Jährliche nominale Veränderung der Börsenpreise; sie gilt für die Marktpreise und den eigenen Preis. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
-    "spot_enabled": "Erlaubt den Zukauf von Strom am Spotmarkt, wenn die Anlage mit den übrigen Quellen nicht ausgelastet ist und der Börsenpreis unter dem Höchstpreis liegt.",
+    "spot_price_escalation": "Jährliche nominale Veränderung der Börsenpreise; sie gilt für die Marktpreise und den eigenen Preis, für den Bezug nach §7 und für den Verkauf von Überschussstrom am Spotmarkt. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
+    "spot_enabled": "Erlaubt den Zukauf von Strom am Spotmarkt, wenn die Anlage mit den übrigen Quellen nicht ausgelastet ist und der Börsenpreis unter dem Höchstpreis liegt. Wasserstoff aus diesem Strom wird nicht auf die THG-Quote angerechnet.",
     "spot_price_source": "„Marktpreise“: stündliche Börsenpreise aus den hinterlegten Daten. „Eigene Preise“: ein fester Preis für die Kostenrechnung (die Auswahl der Bezugsstunden richtet sich weiter nach den Marktpreisen).",
     "spot_own_price_eur_per_mwh": "Eigener, konstanter Spotmarktpreis in Euro je MWh für die Kostenrechnung.",
     # ---- §7
@@ -84,8 +84,8 @@ HELP: dict[str, str] = {
     # ---- Stacktausch
     "stack_lifetime_h": "Lebensdauer eines Stacks in Volllaststunden. Aus Projektlaufzeit und Volllaststunden ergibt sich, wie oft die Stacks getauscht werden müssen.",
     "stack_degradation_per_year": "Jährlicher Wirkungsgradverlust des Stacks in Prozentpunkten pro Jahr. Er bestimmt den mittleren Wirkungsgrad zwischen zwei Stacktauschen.",
-    "stack_replacement_cost_share": "Kosten eines Stacktausches als Anteil der Elektrolyseur-Investitionskosten (zum heutigen Preis).",
-    "stack_cost_degression": "Jährliche Veränderung der Stackkosten durch Skaleneffekte. Ein negativer Wert (z. B. −5 %) bedeutet sinkende Kosten. Für die Kosten eines Stacktauschs wird der Durchschnitt über die Jahre 1 bis 20 verwendet.",
+    "stack_replacement_cost_share": "Kosten eines Stacktauschs als Anteil der Elektrolyseur-Investitionskosten (zum heutigen Preis).",
+    "stack_cost_degression": "Jährliche Veränderung der Stackkosten durch Skaleneffekte. Ein negativer Wert (z. B. −5 %) bedeutet sinkende Kosten. Für die Kosten eines Stacktauschs wird der Durchschnitt über die Projektlaufzeit verwendet.",
     "stack_interest_rate": "Zinssatz für den Kredit, mit dem Stacktausche teilweise finanziert werden. Die erste Laufzeithälfte wird als Rücklage angespart, die zweite Hälfte finanziert; Tauschkosten und Kreditzinsen werden gleichmäßig auf die Laufzeit verteilt.",
     # ---- OPEX
     "opex_lump_sum_enabled": "Ist die Option aktiv, werden die OPEX pauschal als Anteil am CAPEX angesetzt und die Einzelpositionen (Wartung, Personal, Rückstellungen, Wasser, Sonstige) entfallen.",
@@ -95,14 +95,14 @@ HELP: dict[str, str] = {
     "maintenance_escalation": "Jährliche nominale Preissteigerung der Wartungskosten. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "personnel_eur_per_year": "Jährliche Personalkosten in Euro, ohne die in der Wartung enthaltenen Anteile.",
     "personnel_escalation": "Jährliche nominale Steigerung der Personalkosten. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
-    "replacement_reserve_share_of_capex": "Jährliche Rückstellung für die Ersatzinvestition der übrigen Anlage (ohne Stacks) als Anteil am CAPEX.",
-    "decommissioning_share_of_capex": "Jährliche Rückstellung für den Rückbau der Anlage als Anteil am CAPEX.",
+    "replacement_reserve_share_of_capex": "Jährliche Rückstellung für die Ersatzinvestition der übrigen Anlage (ohne Stacks) als Anteil am CAPEX (vor Förderung).",
+    "decommissioning_share_of_capex": "Jährliche Rückstellung für den Rückbau der Anlage als Anteil am CAPEX (vor Förderung).",
     "reserves_escalation": "Jährliche nominale Preissteigerung der Rückstellungen. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "water_fresh_eur_per_m3": "Preis für Frischwasser in Euro je m³.",
     "water_treatment_eur_per_m3": "Kosten der Wasseraufbereitung in Euro je m³ Frischwasser.",
     "water_waste_eur_per_m3": "Preis für die Entsorgung von Abwasser in Euro je m³.",
     "water_escalation": "Jährliche nominale Preissteigerung der Wasserkosten. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
-    "other_opex_share_of_capex": "Sonstige jährliche Betriebskosten (z. B. Versicherung) als Anteil am CAPEX.",
+    "other_opex_share_of_capex": "Sonstige jährliche Betriebskosten (z. B. Versicherung) als Anteil am CAPEX (vor Förderung).",
     "other_opex_escalation": "Jährliche nominale Preissteigerung der sonstigen OPEX. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     # ---- Finanzierung
     "debt_share": "Anteil des Fremdkapitals an den Investitionskosten (nach Förderung). Der Rest wird mit Eigenkapital finanziert.",
@@ -119,18 +119,18 @@ HELP: dict[str, str] = {
     "power_subsidy_eur_per_kg": "Strompreisförderung in Euro je erzeugtem Kilogramm Wasserstoff.",
     "power_subsidy_eur_per_mwh": "Strompreisförderung in Euro je verbrauchter MWh Strom.",
     # ---- THG
-    "thg_enabled": "Berücksichtigt Erlöse aus der THG-Quote. Der Wasserstoff muss dafür im Mobilitätssektor eingesetzt werden.",
-    "thg_price_eur_per_t": "Preis der THG-Quote in Euro je Tonne CO₂ im Jahr 2026. In den Folgejahren steigt er um die jährliche Preissteigerung, höchstens bis 600 €/t.",
+    "thg_enabled": "Berücksichtigt Erlöse aus der THG-Quote. Der Wasserstoff muss dafür im Mobilitätssektor eingesetzt werden. Angerechnet wird nur Wasserstoff aus Strom der PPAs, nach §7 und nach §13k, nicht aus „Spotmarkt generell“.",
+    "thg_price_eur_per_t": "Preis der THG-Quote in Euro je Tonne CO₂ im Jahr der Inbetriebnahme. In den Folgejahren steigt er um die jährliche Preissteigerung, höchstens bis 600 €/t.",
     "thg_mobility_share": "Anteil des erzeugten Wasserstoffs, der im Mobilitätssektor eingesetzt wird und THG-Erlöse bringt.",
     "thg_producer_share": "Anteil der THG-Erlöse, der beim Erzeuger verbleibt (der Rest geht z. B. an die Tankstelle).",
     "thg_h2_intensity_kgco2_per_gj": "Treibhausgasintensität des erzeugten Wasserstoffs in kg CO₂-Äquivalent je GJ. Je niedriger, desto größer die Minderung gegenüber dem fossilen Basiswert.",
     "thg_adjustment_factor": "Anpassungsfaktor für die Antriebsart: 0,4 für Brennstoffzellen-Elektroantriebe, 1,0 für Verbrennungsmotoren.",
-    "thg_price_escalation": "Jährliche nominale Preissteigerung der THG-Quote ab 2026, begrenzt auf 600 €/t. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
+    "thg_price_escalation": "Jährliche nominale Preissteigerung der THG-Quote ab dem Jahr der Inbetriebnahme, begrenzt auf 600 €/t. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     # ---- Weitere Einnahmen
     "power_sale_enabled": "Verkauft nicht benötigten Strom (Überschuss aus PPA und anderen Quellen).",
     "power_sale_mode": "„Spotmarkt“: Verkauf zum Börsenpreis der jeweiligen Stunde. „PPA“: Verkauf zu einem festen Preis.",
     "power_sale_ppa_price_eur_per_mwh": "Fester Verkaufspreis in Euro je MWh bei Verkauf über PPA.",
-    "power_sale_ppa_escalation": "Jährliche nominale Preisentwicklung des Stromverkaufspreises. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
+    "power_sale_ppa_escalation": "Jährliche nominale Preisentwicklung des PPA-Verkaufspreises. Beim Verkauf am Spotmarkt gilt die Preisentwicklung des Spotmarkts. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "oxygen_price_eur_per_t": "Verkaufspreis für Sauerstoff in Euro je Tonne.",
     "oxygen_price_escalation": "Jährliche nominale Preissteigerung beim Sauerstoff. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
     "heat_price_eur_per_mwh": "Verkaufspreis für Abwärme in Euro je MWh.",
@@ -146,18 +146,18 @@ HELP: dict[str, str] = {
     "other_revenue_2_escalation": "Jährliche nominale Veränderung der Einnahme 2. Gerechnet wird mit dem Preis des jeweiligen Jahres.",
 }
 
-_LEVY = {
-    "grid_fee": ("Netzentgelt", "Entgelt für die Nutzung des Stromnetzes"),
-    "electricity_tax": ("Stromsteuer", "Steuer auf den Stromverbrauch"),
-    "concession_fee": ("Konzessionsabgabe", "Abgabe an die Kommune für die Nutzung öffentlicher Wege"),
-    "kwk_levy": ("KWK-Aufschlag", "Umlage zur Förderung der Kraft-Wärme-Kopplung"),
-    "stromnev19_levy": ("StromNEV-§19-Umlage", "Umlage für Netzentgeltprivilegien nach §19 StromNEV"),
-    "offshore_levy": ("Offshore-Netzumlage", "Umlage für die Netzanbindung von Offshore-Windparks"),
+_LEVY = {  # Name, Erklärung, Dativ mit Artikel („befreit von …“)
+    "grid_fee": ("Netzentgelt", "Entgelt für die Nutzung des Stromnetzes", "vom Netzentgelt"),
+    "electricity_tax": ("Stromsteuer", "Steuer auf den Stromverbrauch", "von der Stromsteuer"),
+    "concession_fee": ("Konzessionsabgabe", "Abgabe an die Kommune für die Nutzung öffentlicher Wege", "von der Konzessionsabgabe"),
+    "kwk_levy": ("KWK-Aufschlag", "Umlage zur Förderung der Kraft-Wärme-Kopplung", "vom KWK-Aufschlag"),
+    "stromnev19_levy": ("StromNEV-§19-Umlage", "Umlage für Netzentgeltprivilegien nach §19 StromNEV", "von der StromNEV-§19-Umlage"),
+    "offshore_levy": ("Offshore-Netzumlage", "Umlage für die Netzanbindung von Offshore-Windparks", "von der Offshore-Netzumlage"),
 }
-for _key, (_name, _what) in _LEVY.items():
+for _key, (_name, _what, _von) in _LEVY.items():
     for _side, _who in (("ely", "den Elektrolyseur"), ("rest", "die übrigen Verbraucher (Peripherie und Verdichter)")):
         HELP[f"levy_{_side}_{_key}_ct_per_kwh"] = (
             f"{_name} ({_what}) in ct je kWh für {_who}. Der Wert wird nur angesetzt, wenn keine Befreiung angekreuzt ist.")
         HELP[f"levy_{_side}_{_key}_exempt"] = (
-            f"Ankreuzen, wenn {_who} vom {_name} befreit {'ist' if _side == 'ely' else 'sind'}. "
+            f"Ankreuzen, wenn {_who} {_von} befreit {'ist' if _side == 'ely' else 'sind'}. "
             "Die Befreiung wird als Privilegierung in der Ergebnisauswertung ausgewiesen.")

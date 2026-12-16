@@ -13,7 +13,7 @@ from lcoh.system import h2_compressor_work_kwh_per_kg, o2_compressor_work_kwh_pe
 
 # THG-Quote: Jahr -> (Minderungsquote, Basiswert kg CO2/GJ, Anrechnungsfaktor); Excel Blatt 3, L5:AJ14
 THG_FIRST_YEAR = 2026
-THG_QUOTA = [0.12, 0.175, 0.195, 0.225, 0.265, 0.30, 0.33, 0.36, 0.38, 0.41, 0.46, 0.51, 0.56, 0.61] + [0.65] * 11
+THG_QUOTA = [0.12, 0.175, 0.195, 0.225, 0.265, 0.30, 0.33, 0.36, 0.38, 0.41, 0.46, 0.51, 0.56, 0.61] + [0.65] * 11  # 2026 bis 2050
 THG_CREDIT = [3.0] * 11 + [2.5, 2.0, 1.5] + [1.0] * 11
 THG_BASE_VALUE = 94.0
 THG_KG_CO2_PER_KG_H2_FACTOR = 0.1201
@@ -24,25 +24,36 @@ def _esc(price: float, g: float, years: float) -> float:
     return price * average_escalation_factor(g, years)
 
 
+def thg_values(year: int) -> tuple[float, float]:
+    """Minderungsquote und Anrechnungsfaktor eines Kalenderjahres; nach 2050 gelten die Werte von 2050 weiter."""
+    i = min(year - THG_FIRST_YEAR, len(THG_QUOTA) - 1)
+    return THG_QUOTA[i], THG_CREDIT[i]
+
+
 def thg_revenue_by_year(inp: Inputs, h2_kg: float) -> list[float]:
-    """THG-Erlöse je Projektjahr (Blatt 3, L5:AJ14); Erlöse nur in den Projektjahren ab Inbetriebnahme."""
+    """THG-Erlöse je Projektjahr (Blatt 3, L5:AJ14), gerechnet ab dem Jahr der Inbetriebnahme.
+
+    Abweichend von der Excel gilt der eingegebene Preis im Jahr der Inbetriebnahme und steigt erst danach.
+    Quote und Mehrfachanrechnung hängen am Kalenderjahr; nach 2050 gelten die Werte von 2050 weiter.
+    h2_kg ist die Wasserstoffmenge, die auf die THG-Quote angerechnet werden darf (ohne Strom aus „Spotmarkt generell“)."""
     life = int(inp.project_lifetime_years)
     result = [0.0] * life
     if not inp.thg_enabled:
         return result
+    adj = 0.4 if inp.thg_adjustment_factor == 0.4 else 1.0
+    ghg = inp.thg_h2_intensity_kgco2_per_gj * adj
     price = inp.thg_price_eur_per_t
-    for i, (quota, credit) in enumerate(zip(THG_QUOTA, THG_CREDIT)):
-        year = THG_FIRST_YEAR + i
-        if i > 0:
+    for t in range(life):
+        year = inp.commissioning_year + t
+        if t > 0:
             price = min(price * (1 + inp.thg_price_escalation), THG_PRICE_CAP_EUR_PER_T)
-        if year < inp.commissioning_year or year - inp.commissioning_year > life - 1:
+        if year < THG_FIRST_YEAR:
             continue
-        adj = 0.4 if inp.thg_adjustment_factor == 0.4 else 1.0
+        quota, credit = thg_values(year)
         target = (1 - quota) * THG_BASE_VALUE
-        ghg = inp.thg_h2_intensity_kgco2_per_gj * adj
         per_kg = (target - ghg) * credit * THG_KG_CO2_PER_KG_H2_FACTOR
         tonnes = inp.thg_mobility_share * h2_kg * per_kg / k.KG_PER_TONNE
-        result[year - inp.commissioning_year] = tonnes * price * inp.thg_producer_share
+        result[t] = tonnes * price * inp.thg_producer_share
     return result
 
 
@@ -179,7 +190,8 @@ def compute_economics(r: OperationResult, year: int | None = None) -> Economics:
     wacc = inp.equity_interest_rate * (1 - inp.debt_share) + inp.debt_interest_rate * inp.debt_share
 
     # ---- Erlöse (Blatt 3, K20:L50)
-    thg = thg_revenue_per_year(inp, h2) if year is None else thg_revenue_by_year(inp, h2)[year - 1]
+    h2_thg = h2 * r.thg_eligible_share  # nur Wasserstoff aus PPA, §7 und §13k (nicht aus „Spotmarkt generell“)
+    thg = thg_revenue_per_year(inp, h2_thg) if year is None else thg_revenue_by_year(inp, h2_thg)[year - 1]
     o2_kg = h2 * k.O2_KG_PER_KG_H2
     oxygen = (o2_kg / k.KG_PER_TONNE * esc(inp.oxygen_price_eur_per_t, inp.oxygen_price_escalation)) if inp.oxygen_enabled else 0.0
     heat = 0.0
