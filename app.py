@@ -857,7 +857,7 @@ with st.sidebar:
               help="Wasserstoffgestehungskosten (LCOH₂): alle Kosten über die Projektlaufzeit, abzüglich Förderungen und Zusatzeinnahmen, je kg Wasserstoff.")
     st.caption(f"{de(e.lcoh_ct_per_kwh)} ct/kWh (Brennwert)  \n{de(e.h2_kg_per_year / 1000, 0)} t Wasserstoff pro Jahr  \n"
                f"{de(r.full_load_hours, 0)} h/a Ø Auslastung (Volllaststunden)  \n"
-               f"{de(r.full_load_hours / 87.6, 1)} % Auslastung")
+               f"{de(r.full_load_hours / 87.6, 1)} % Auslastung Elektrolyseur")
     st.download_button("Eingaben speichern (.json)", json.dumps(S, ensure_ascii=False, indent=1, default=float),
                        "eingaben_lcoh2.json", "application/json", width="stretch")
 
