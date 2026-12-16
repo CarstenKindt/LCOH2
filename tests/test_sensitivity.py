@@ -23,9 +23,13 @@ def test_sensitivitaet_wie_excel():
     e = compute_economics(r)
     rows = {z.name: z for z in sensitivity(r, e, 0.3)}
     assert set(rows) == set(EXCEL)
+    # Bewusste Abweichung (16.12.2026): verkauft wird nur der tatsächliche Überschuss, die Excel zählt
+    # Batterieverluste mit. Der Mindererlös verschiebt alle Excel-Werte um denselben Betrag je kg.
+    pc = e.power
+    shift = pc.sale_revenue_spot * ((pc.total_procurement_kwh - pc.consumption_total_kwh) / pc.surplus_kwh - 1) / e.h2_kg_per_year
     for name, (minus, plus) in EXCEL.items():
-        assert rows[name].lcoh_minus == pytest.approx(minus, rel=1e-9)
-        assert rows[name].lcoh_plus == pytest.approx(plus, rel=1e-9)
+        assert rows[name].lcoh_minus == pytest.approx(minus + shift, rel=1e-9)
+        assert rows[name].lcoh_plus == pytest.approx(plus + shift, rel=1e-9)
         assert rows[name].base == pytest.approx(e.lcoh_eur_per_kg)
 
 

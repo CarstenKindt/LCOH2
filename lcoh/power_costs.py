@@ -157,10 +157,8 @@ def power_costs(r: OperationResult, year: int | None = None) -> PowerCosts:
     sale_spot = sale_spot_raw  # Börsenpreise tragen bereits die Preisentwicklung des Spotmarkts
     sale_ppa = (esc(inp.power_sale_ppa_price_eur_per_mwh, inp.power_sale_ppa_escalation)
                 if inp.power_sale_enabled and inp.power_sale_mode == "PPA" else 0.0)
-    if inp.battery_enabled and inp.battery_optimize:
-        surplus_mwh = surplus / m  # optimierte Batterie: tatsächlich verkaufte Menge (Verluste der Batterie sind kein Verkauf)
-    else:
-        surplus_mwh = (procurement - cons) / m  # Blatt 5, R31 (Bezug - Verbrauch)
+    # Tatsächlich verkaufte Menge. Batterieverluste sind kein Verkauf (Excel Blatt 5, R31 rechnet Bezug - Verbrauch inkl. Verluste).
+    surplus_mwh = surplus / m
 
     return PowerCosts(
         pv, wind, base, s13k, s7, spot, procurement, cons, ely, rest, surplus,
