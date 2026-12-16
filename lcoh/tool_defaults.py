@@ -3,6 +3,9 @@
 Stand 12.12.2026: Die Standardwerte entsprechen dem neuen Szenario S3 der Veröffentlichung „Gestehungskosten grünen
 Wasserstoffs – Strombezugsportfolios und Vermarktungsoptionen im Szenarienvergleich“ (⅔ Wind, ⅓ PV; Wasserstoff,
 Abwärme, Sauerstoff und THG-Quote). Grundlage: S3_Wind30,5_PV15,25_H2AWO2THG_neu.json.
+
+Stand 16.12.2026: THG-Intensität 7,6 statt 6,3 kg CO₂-Äq./GJ. Sie folgt aus dem PPA-Bezug der Standardwerte
+(Wind 108.166 MWh × 4,9 + PV 20.883 MWh × 15,7) / 129.049 MWh + 1 = 7,65 (Doku, Tabelle A3).
 """
 from __future__ import annotations
 
@@ -28,7 +31,7 @@ def tool_defaults() -> dict:
         "opex_lump_sum_enabled": True,
         "thg_enabled": True,
         "thg_mobility_share": 1.0, "thg_producer_share": 1.0,
-        "thg_h2_intensity_kgco2_per_gj": 6.3, "thg_adjustment_factor": 1.0,
+        "thg_h2_intensity_kgco2_per_gj": 7.6, "thg_adjustment_factor": 1.0,
     })
     for k in d:
         if k.endswith("escalation"):

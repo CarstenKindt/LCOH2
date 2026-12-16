@@ -59,8 +59,8 @@ def metrik(at: AppTest, label: str, unit: str | None = None) -> str:
 def test_standardwerte():
     at = neue_app()
     # Kapitalwertmethode, Standardwerte = neues Szenario S3 der Veröffentlichung (⅔ Wind, ⅓ PV, H2 + Abwärme + O2 + THG)
-    assert metrik(at, "Gestehungskosten", "€/kg") == "3,82 €/kg"
-    assert metrik(at, "Gestehungskosten", "ct/kWh") == "9,68 ct/kWh"
+    assert metrik(at, "Gestehungskosten", "€/kg") == "3,94 €/kg"
+    assert metrik(at, "Gestehungskosten", "ct/kWh") == "9,99 ct/kWh"
     assert metrik(at, "Stacktausche") == "1"
     assert metrik(at, "Anteil RFNBO-konformer Wasserstoff") == "100,0 %"
 
